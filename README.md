@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/screenshots/hero.png" alt="Three BlockFlow editor screens side by side: a login test on the canvas, the Reports page with a traced run, and the All workflows table">
+<img src="public/logo-white.svg" width="128" alt="BlockFlow logo: a clock block wired to a browser window block, with a check-mark block">
 
 # BlockFlow
 
@@ -16,7 +16,6 @@ No account · no server · runs in your own browser, with your own logins · fre
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-7c3aed?logo=typescript&logoColor=white)
 ![WXT + React](https://img.shields.io/badge/WXT%20%2B%20React%2019-React%20Flow%2012-7c3aed?logo=react&logoColor=white)
 
-<sub><b>The editor</b> on the real v2.0.0 build: a login test that passed on the canvas · a traced run in Reports · every workflow in one table</sub>
 
 </div>
 
