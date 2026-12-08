@@ -1,170 +1,318 @@
-<p align="center"><img src="public/logo.svg" width="112" alt=""></p>
+<div align="center">
+
+<img src="docs/screenshots/hero.png" alt="Three BlockFlow editor screens side by side: a login test on the canvas, the Reports page with a traced run, and the All workflows table">
 
 # BlockFlow
 
+### Playwright-compatible browser automation, built from blocks.
+No account · no server · runs in your own browser, with your own logins · free and MIT-licensed
+
+[![Download for Chrome and Firefox](https://img.shields.io/badge/Download-Chrome%20%26%20Firefox-7c3aed?style=for-the-badge&logo=googlechrome&logoColor=white)](https://github.com/akibh-dev/blockflow/releases/latest)
+
 [![CI](https://github.com/akibh-dev/blockflow/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/akibh-dev/blockflow/actions/workflows/ci.yml)
-[![Release](https://github.com/akibh-dev/blockflow/actions/workflows/release.yml/badge.svg)](https://github.com/akibh-dev/blockflow/actions/workflows/release.yml)
+[![Latest release](https://img.shields.io/github/v/release/akibh-dev/blockflow?label=release&color=7c3aed)](https://github.com/akibh-dev/blockflow/releases/latest)
+[![Firefox Add-on](https://img.shields.io/amo/v/blockflow?label=Firefox%20Add-on&logo=firefoxbrowser&color=7c3aed)](https://addons.mozilla.org/firefox/addon/blockflow/)
+![Manifest V3](https://img.shields.io/badge/Manifest%20V3-Chrome%20·%20Firefox-7c3aed?logo=googlechrome&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-7c3aed?logo=typescript&logoColor=white)
+![WXT + React](https://img.shields.io/badge/WXT%20%2B%20React%2019-React%20Flow%2012-7c3aed?logo=react&logoColor=white)
 
-**Playwright-compatible automation in your browser.** Build automations by connecting blocks (n8n style) in a
-visual editor, or write them as JSON scripts, by hand or with an LLM.
-Works in Chrome, Firefox and Safari from one codebase ([WXT](https://wxt.dev) + React + TypeScript).
+<sub><b>The editor</b> on the real v2.0.0 build: a login test that passed on the canvas · a traced run in Reports · every workflow in one table</sub>
 
-**Status: v2.0.0** (editor redesign; code complete; store publishing and the Safari check on a Mac are still to do, see [docs/M6-NOTES.md](docs/M6-NOTES.md)). Includes M3 network and environment, M4 outside access (MCP server, CLI, suites), M5 debugging and visual, M6 encrypted secrets and per-workflow site access. 53 blocks (full list: [block reference](docs/guide/blocks.md)), a canvas editor, and a background engine. See
-[What has been verified](#what-has-been-verified) before you rely on it. Privacy and permissions: [docs/PRIVACY.md](docs/PRIVACY.md).
+</div>
 
-**Where it lives.** Development happens on Forgejo at
-[git.akibh.dev/akib/blockflow](https://git.akibh.dev/akib/blockflow): send pull requests there. The GitHub
-repository [akibh-dev/blockflow](https://github.com/akibh-dev/blockflow) is a read-only mirror (pull requests are
-turned off and only the mirror can push branches and tags); CI, releases and npm publishing run there. Issues are
-welcome on either.
+---
 
-**Using BlockFlow, or asking an AI to build workflows for you?** Read the
-[usage guide](docs/guide/README.md) and the generated [block reference](docs/guide/blocks.md)
-(`llms.txt` points AI tools there).
+BlockFlow is a browser extension for building automations from connected blocks, n8n style: end-to-end tests,
+form filling, page monitoring and scraping. It is for people who test or automate websites and for AI assistants
+that write workflows for them. **Everything runs inside your own browser**, with the sessions you are already
+signed in to, and a workflow can be exported as a Playwright test for CI.
 
-## The idea
+<div align="center">
+<table>
+<tr>
+<td align="center" width="170">🧩<br><b>Visual editor</b><br>53 blocks, drag and connect</td>
+<td align="center" width="170">⏺️<br><b>Recorder</b><br>clicks and typing become blocks</td>
+<td align="center" width="170">🎯<br><b>Locators</b><br>Playwright style, strict</td>
+<td align="center" width="170">✅<br><b>Assertions</b><br>soft or hard, with retries</td>
+</tr>
+<tr>
+<td align="center">📊<br><b>Reports</b><br>screenshots, traces, JUnit</td>
+<td align="center">🧪<br><b>Suites</b><br>one combined report</td>
+<td align="center">🗂️<br><b>Scraping</b><br>lists, tables, datasets</td>
+<td align="center">⏰<br><b>Schedules</b><br>timers, watchers, triggers</td>
+</tr>
+<tr>
+<td align="center">🎭<br><b>Playwright export</b><br><code>.spec.ts</code> for CI</td>
+<td align="center">🤖<br><b>AI and CLI</b><br>MCP server, <code>blockflow</code> runner</td>
+<td align="center">🔐<br><b>Secrets</b><br>masked, passphrase-encrypted</td>
+<td align="center">🌗<br><b>Light and dark</b><br>follows your system</td>
+</tr>
+</table>
+</div>
 
-Every block has an **input** (left dot) and an **output** (right dot). Connect any block's output to any
-other block's input. The data a block produces becomes available to the next block.
+## 🧩 Visual editor
 
-| Block | What it does | Output data |
-| --- | --- | --- |
-| ▶️ **Start** · 📅 **Schedule** · 🌍 **Page Visited** · 🖱 **Context Menu** | Start by hand with starting values; at set times (daily 09:00, weekdays, hourly, every N min); when you open a matching page; from the right-click menu. | your values; `firedAt`; `url`, `title`; `url`, `selection`, `link` |
-| 🔗 **Open Tab** | Opens a page in a new tab, the workflow's own reused tab, a new window or the current tab, waits for load / network idle, and **names the tab** (`main`) for the blocks after it. | `url`, `tabId` |
-| 👆 **Click** | Click, double-click, right-click or hover an element. Waits until it is visible, enabled, still and not covered. | passes input through |
-| ⌨️ **Fill** | Types into a field (all at once, or key by key). Works with React/Vue/Angular forms. | passes input through |
-| 📋 **Fill Form** | Many fields in one block (text, selects, checkboxes), optional submit click. **🎯 Detect fields** lists a form's fields for you. | passes input through |
-| 🔽 **Select Option** · ☑️ **Check** · ⏎ **Press Key** | Dropdowns by text or value; tick/untick; Enter, Tab, Control+A… | |
-| ⏳ **Wait For** | Element visible/hidden/gone/enabled, text appears/disappears, URL matches (also SPA route changes), page load, network quiet. | `url` |
-| 🧭 **Navigate** · ✖️ **Close Tab** | Go to URL, back, forward, reload; close a tab of the run. | `url` |
-| ✅ **Assert** | The test step: text, input value, attribute, count, visible, checked, enabled, URL, title, or any `{{value}}`. Page checks retry until they pass. **Soft** mode records the failure and goes on. | `actual` |
-| 🧩 **Run Workflow** | Calls another workflow like a function (e.g. a reusable "Log in"), in the same tab; continues with its result. | its data |
-| 🧺 **Extract List** · 📊 **Extract Table** | Scrape repeated items (fields by locator, links absolute) or a table, from a tab or from fetched HTML (no tab). | `items` / `rows`, `count` |
-| 📄 **Paginate** · 🖱️ **Scroll** · ℹ️ **Page Info** · 📸 **Page Snapshot** | Click Next through pages; scroll infinite lists to the end; title/meta/JSON-LD, localStorage, cookies; an outline of the page with a locator per element (to write steps from). | `page`; `page`/`value`; `snapshot`, `elements` |
-| 🔁 **For Each** · 🔂 **Repeat** · 🧹 **Filter** · 🧮 **Transform** | Loop over a list (`each`/`done` outputs), N times; keep matching items; compute values with expressions (`sum(pluck(items,'price'))`). | `item`, `index` |
-| 🗂️ **Data Table** · 💾 **Save to Dataset** · ⬇️ **Download** | Paste CSV/JSON test data; keep rows between runs (Data page); save CSV/JSON files. | `rows`; `datasetSize`; `file` |
-| 📎 **Upload File** · 💬 **Dialogs** · 🪟 **Wait for Popup** · 🧑‍💻 **Run Script** | Files without the file dialog; answer alert/confirm/prompt; catch new tabs/windows; your own JS (Chrome 135+). | `uploaded`; `dialogs`; `popupUrl`; `result` |
-| ✋ **Manual Step** · ⏹ **Stop** · 📝 **Log** | Pause until you press Continue (CAPTCHA, 2FA); end a path as passed/failed; write to the log. | |
-| ⏱ **Timer** | Nothing connected to it: starts the flow every N seconds (or once). After another block: **delays** the flow by N seconds. | `tick`, `firedAt` |
-| 🔀 **If** | Two outputs, **true** and **false**: the data goes one way or the other (equals, contains, starts with, regex, greater/at least, empty, is true…). | passes input through |
-| 📝 **Set Variable** | Adds a named value to the data, usable as `{{name}}` later. | your `name` |
-| 🌐 **HTTP Request** | Calls an API or webhook (GET/POST/…, headers, body). | `status`, `ok`, `body`, `data` (parsed JSON) |
-| 🔔 **Notify** | Shows a desktop notification. | `notified` |
-| 🔎 **Read Element** | Reads one value: text, input value, an attribute (`aria-pressed`), a class (`dark`), exists, or how many match. From the run's tab (after Click/Fill), or from a Page URL in BlockFlow's own background tab. | `value`, `previous`, `changed`, `count`, `url` |
-| 👁 **Watch Element** | Watches one element of a page and fires when its text changes. Pick the element by clicking it, like uBlock Origin's picker. | `value`, `previous`, `url`, `selector`, `changedAt` |
+<table>
+<tr>
+<td width="300" align="center"><img src="docs/screenshots/editor-canvas.png" width="260" alt="Canvas with a login workflow: Open Tab, Fill Form, Wait For, Read Element, then an If block whose true output goes to Log and false output to Notify"></td>
+<td>
 
-Blocks that nothing feeds are **start blocks**. They begin running when you switch the workflow **On**.
+**Connect any block's output to any other block's input.** The data one block produces is available to the next.
 
-Use data from the previous block in any settings field with `{{name}}`, e.g. an Open URL block set to
-`{{url}}` opens the page the Watch Element block noticed a change on. `{{$json.name}}` (n8n style),
-`{{item.name}}` and `{{rows[0]}}` also work.
+- 53 blocks in groups: start, tabs, page actions, read and scrape, logic and loops, data, send and log
+- If and Switch send data down different outputs; any step can send its error down an **error** output
+- Use earlier data in any setting with `{{name}}`, `{{item.price}}` or expressions like `sum(pluck(items,'price'))`
+- Undo and redo, copy and paste, **Tidy up**, templates from **+ New**
+- Or write the workflow as a JSON script, by hand or with an LLM, and import it
 
-Things you can build with a few blocks:
+</td>
+</tr>
+</table>
 
-```text
-Timer ──▶ Open URL                              open a page every 5 minutes
-Watch Element ──▶ Open URL                      open the page when a price changes
-Timer ──▶ Read Element ──▶ If ──▶ Notify        notify when dark mode is on, or the post count grew
-                                                (If: {{value}} greater than {{previous}})
-Timer ──▶ Watch Element ──▶ Open URL            Timer decides how often to check
-Watch Element ──▶ Timer (delay) ──▶ Open URL    wait 20s after a change, then open
-Timer ──▶ Open URL A
-      └─▶ Open URL B                            one block feeds several
-```
+## 🔍 Run and inspect
 
-## Elements: locators
+<table>
+<tr>
+<td>
 
-Every "Element" setting takes a **locator**, Playwright style. Press 🎯 **Pick on page** to get a CSS one, or
-write a more readable one yourself:
+**Every block shows how it did in the last run.** Click one to see what came in and what went out.
 
-| Locator | Finds |
-| --- | --- |
-| `#save`, `form .btn` | CSS (the default). `my-widget >>> button` reaches inside a web component |
-| `text=Sign in` · `text="Sign in"` · `text=/sign ?in/i` | by visible text: contains (any case) · exact · regex |
-| `role=button[name="Save"]` | by role and accessible name (`checkbox[checked]`, `heading[level=2]`) |
-| `label=Email` · `placeholder=you@example.com` · `testid=submit` | form fields by label / placeholder; `data-testid` (`data-test`, `data-cy`, `data-qa`) |
-| `#list >> text=Pro` · `li >> nth=0` | inside another element · the first (`-1` = last) |
+- **▶ Run** runs the workflow once, now, even when it is switched off
+- ✓ passed, ✕ failed, ↪ error handled, right on the canvas
+- **Run from here** reruns a block and what follows it with the input it had last time
+- Step settings on every block: retries, timeout, on error (stop, continue, error output), disabled
+- **Debug** pauses on a failing step so you can look at the page
 
-Actions are strict: if a locator matches two elements the step fails and says so, instead of clicking the
-wrong one.
+</td>
+<td width="300" align="center"><img src="docs/screenshots/step-inspector.png" width="260" alt="The Read Element block selected; the side panel shows its last run as passed, with its input and output as JSON and a Run from here button"></td>
+</tr>
+</table>
 
-## Form filling example
+## ⏺️ Recorder and picker
 
-```text
-Open Tab (https://shop.test/login)
-  → Fill Form (label=Email: me@x.com · label=Password: … · label=Country: Bangladesh · label="Remember me": true,
-               then click role=button[name="Sign in"])
-  → Wait For (URL matches /account)            ← on error → Notify "login broken"
-  → Read Element (#greeting) → If ({{value}} contains "Welcome") → true: Notify "login OK"
-```
+<table>
+<tr>
+<td width="300" align="center"><img src="docs/screenshots/recorder.png" width="260" alt="The BlockFlow practice page during a recording: a name typed, a colour picked, a checkbox ticked, and the Recording toolbar with Assert text, Assert visible and Stop"></td>
+<td>
 
-## Harder pages, and CI
+**Press ● Record, use the page, and your clicks and typing become blocks.**
 
-- `frame=#pay >> label=Card number` reaches into iframes, also from other sites.
-- Step setting **Use real mouse and keyboard** sends trusted input through the browser debugger
-  (Chromium; asks for the permission when ticked) for sites that ignore synthetic events.
-- **Wait For → a network request finishes** waits for an API call (URL pattern + status).
-- 🎭 exports a workflow as a **Playwright test** (`.spec.ts`) to run in CI with `npx playwright test`.
+- Typing, selects, checkboxes and submits become Fill Form, Click, Select and Check blocks
+- **Assert text** and **Assert visible** on the toolbar add checks as you go
+- Passwords are not recorded: the blocks use a `{{secret.…}}` instead
+- Works inside frames and shadow roots, and follows popups
+- **Pick on page** gives readable locators like `role=button[name="Save"]` or `label=Email`, with alternatives
 
-## Building faster
+</td>
+</tr>
+</table>
 
-- **● Record** turns what you do on a page into blocks (Fill Form, Click, Select, Check, Wait For URL,
-  and Assert from the on-page toolbar). Passwords are not recorded; the blocks use `{{secret.password}}`.
-- **Pick on page** offers readable locators (`role=button[name="Save"]`, `label=Email`) with alternatives.
-- Typing `{{` suggests data names. **+ New ▾** starts from a template. Ctrl+Z / Ctrl+Shift+Z, Ctrl+C / Ctrl+V.
+## 📊 Reports and traces
 
-## Running and debugging
+<table>
+<tr>
+<td>
 
-- **▶ Run** runs the workflow once, now, even when it is Off. A Timer at the start fires immediately; a
-  Watch Element reads the page once. **■ Stop** stops it before the next block.
-- Blocks light up with how they did in the last run (✓ passed, ✕ failed, ↪ error handled). Click a block to
-  see its **input and output** from that run. The **Runs** tab under the canvas lists past runs (Run
-  button and scheduled ones); click one to show it on the canvas.
-- **Step settings** on every block: On error (stop / continue / send to an **error** output), Retries,
-  Timeout (default 60s), Disabled, Note.
-- If the browser stops the background worker in the middle of a run, the run is marked **interrupted**.
-- **Reports** (header): every run with its steps, errors and **screenshots** (taken when a step fails,
-  of the run's tab), exportable as a self-contained **HTML** report, **JUnit XML** for CI, or JSON.
-- **Secrets** (header): passwords and tokens used as `{{secret.name}}`, shown as `•••` everywhere and
-  never exported with workflows.
+**Every run is kept with its steps, errors and screenshots.**
 
-## Managing workflows
+- A screenshot of the run's tab when a step fails
+- **Run with trace** keeps before and after pictures of every page step, as a filmstrip
+- Export as a self-contained **HTML** report, **JUnit XML** for CI, or **JSON** ([schema](docs/guide/report.schema.json))
+- Filter by workflow and result; keeps the last 40 runs (change it in Settings → Limits)
 
-- **Sidebar** (file-manager style): click a row to open it, the dot turns it on/off, hover for rename (or double-click),
-  duplicate, export to a `.blockflow.json` file and delete. `+ New` and `Import` sit on top, plus search.
-- **All workflows** tab: a table with on/off switches (greyed out while a workflow has problems), block icons,
-  last activity (its latest run and result), Edit / Duplicate / Export / Delete, select several to export
-  together, Turn all on / off.
-- Imported and duplicated workflows always arrive **off** with fresh ids. Turning on a workflow with errors is refused with the reason.
+</td>
+<td width="300" align="center"><img src="docs/screenshots/reports-trace.png" width="260" alt="Reports page: a passed traced run of the login workflow with a filmstrip of step pictures and Export HTML, JUnit XML and JSON buttons"></td>
+</tr>
+</table>
 
-## Install
+## 🧪 Suites
+
+<table>
+<tr>
+<td width="300" align="center"><img src="docs/screenshots/suites.png" width="260" alt="Suites page: a Smoke tests suite of two workflows, its last result passed, with Download HTML, JUnit XML and JSON buttons"></td>
+<td>
+
+**Run several workflows one after the other, with one combined report.**
+
+- Order the workflows, optionally stop at the first failure
+- Download the result as HTML, JUnit XML or JSON
+- Each run in the suite also appears in Reports
+- Run the same suites from the command line in CI (see [Outside control](#-outside-control-ai-assistants-the-cli-and-ci))
+
+</td>
+</tr>
+</table>
+
+## 🗂️ Scraping and data
+
+<table>
+<tr>
+<td>
+
+**Extract lists and tables, page through results, and keep the rows.**
+
+- **Extract List** and **Extract Table** read from a tab or from HTML fetched by **HTTP Request**, with no tab open
+- **Paginate** clicks Next through pages; **Scroll** loads infinite lists to the end
+- **Save to Dataset** keeps rows between runs; download them as CSV or JSON
+- **Data Table** and **For Each** drive a workflow from CSV or JSON test data
+
+</td>
+<td width="300" align="center"><img src="docs/screenshots/datasets.png" width="260" alt="Data page: a products dataset with nine scraped rows of title, price and link, and Download CSV and Download JSON buttons"></td>
+</tr>
+</table>
+
+## 📋 All your workflows
+
+<table>
+<tr>
+<td width="300" align="center"><img src="docs/screenshots/all-workflows.png" width="260" alt="All workflows table: four workflows with on/off switches, block icons, last activity and Edit, Duplicate, Export, Playwright and Delete buttons"></td>
+<td>
+
+**Switch workflows on, see how they last ran, and move them around as files.**
+
+- A workflow that is **On** starts by itself: Timer, Schedule, Page Visited, Context Menu or Watch Element
+- Export to a `.blockflow.json` file; imports always arrive off, with fresh ids
+- **Playwright** exports a `.spec.ts` that runs under `npx playwright test`
+- Turning on a workflow that has problems is refused, with the reason
+
+</td>
+</tr>
+</table>
+
+## 🔐 Secrets
+
+<table>
+<tr>
+<td>
+
+**Passwords and tokens stay out of your workflows.**
+
+- Use them in any setting as `{{secret.name}}`
+- Shown as `•••` in the run log, the step inspector and reports
+- Never included when you export a workflow
+- Protect them with a passphrase (AES-GCM, key derived with PBKDF2, kept only for the browser session)
+
+</td>
+<td width="300" align="center"><img src="docs/screenshots/secrets.png" width="260" alt="Secrets page: two secrets, apiToken and loginPassword, with masked values and how to use them"></td>
+</tr>
+</table>
+
+## 🤖 Outside control: AI assistants, the CLI and CI
+
+<table>
+<tr>
+<td width="300" align="center"><img src="docs/screenshots/settings-outside-control.png" width="260" alt="Settings page: Allow outside control switched off, the bridge install command, and the history limits"></td>
+<td>
+
+**Let an AI assistant or a CI job run your workflows, only when you allow it.**
+
+- **MCP server** (`npx blockflow-mcp`): an assistant can list, check, import and run workflows, read reports and snapshot pages
+- **CLI** (`npx blockflow-runner run tests/`): runs workflows and suites, writes JUnit, JSON or HTML reports for CI
+- Off by default; goes through a local native-messaging bridge and a socket with a token, nothing on the network
+- The [usage guide](docs/guide/README.md) and [`llms.txt`](llms.txt) teach AI tools the workflow format
+
+</td>
+</tr>
+</table>
+
+## 🌗 Light and dark
+
+<div align="center">
+<img src="docs/screenshots/light-dark.png" alt="The same login workflow on the canvas in the light and the dark theme">
+</div>
+
+The editor follows your system's light or dark setting. Blocks are colour-coded by group, and the fonts
+(Geist and JetBrains Mono) ship with the extension, so it looks the same everywhere.
+
+<table>
+<tr>
+<td align="center"><img src="docs/screenshots/editor-canvas-dark.png" width="260" alt="Canvas, dark"><br>Canvas</td>
+<td align="center"><img src="docs/screenshots/reports-trace-dark.png" width="260" alt="Reports, dark"><br>Reports</td>
+<td align="center"><img src="docs/screenshots/datasets-dark.png" width="260" alt="Data page, dark"><br>Data</td>
+</tr>
+</table>
+
+## 📥 Install
 
 No build needed; every release is on the [releases page](https://github.com/akibh-dev/blockflow/releases).
 
-- **Firefox:** [addons.mozilla.org/firefox/addon/blockflow](https://addons.mozilla.org/firefox/addon/blockflow/)
-  (each version appears there once Mozilla's review approves it). Updates arrive automatically.
+- **Firefox:** [addons.mozilla.org/firefox/addon/blockflow](https://addons.mozilla.org/firefox/addon/blockflow/).
+  Updates arrive automatically once Mozilla's review approves each version.
 - **Chrome, Edge, Brave:** BlockFlow is free and not on the Chrome Web Store (it charges developers a fee).
-  1. Download `blockflow-<version>-chrome.zip` from the latest release and unzip it into a folder you keep.
+  1. Download `blockflow-<version>-chrome.zip` from the [latest release](https://github.com/akibh-dev/blockflow/releases/latest) and unzip it into a folder you keep.
   2. Open `chrome://extensions` (`edge://extensions`, `brave://extensions`) and switch on **Developer mode**.
   3. **Load unpacked** → choose that folder. Pin the BlockFlow icon; clicking it opens the editor.
 
   To update, unzip the new release over the same folder and press the reload arrow on BlockFlow's card: same
-  folder, same extension id, workflows kept. There are no automatic updates.
+  folder, same extension id, workflows kept.
 - **CLI and MCP server:** `npx blockflow-runner run tests/` and `npx blockflow-mcp` (npm:
-  [blockflow-runner](https://www.npmjs.com/package/blockflow-runner), [blockflow-mcp](https://www.npmjs.com/package/blockflow-mcp)).
+  [blockflow-runner](https://www.npmjs.com/package/blockflow-runner), [blockflow-mcp](https://www.npmjs.com/package/blockflow-mcp),
+  [blockflow-bridge](https://www.npmjs.com/package/blockflow-bridge)).
 
-## Getting started (from source)
+> [!NOTE]
+> BlockFlow asks for access to a site when a workflow needs it (**Grant access** in the editor), not at install.
+> What each permission is for, and what data stays on your device: [docs/PRIVACY.md](docs/PRIVACY.md).
 
-Requires Node 20+.
+## 🏗 Architecture
 
-```bash
-npm install          # also runs `wxt prepare`
-npm run check        # typecheck + tests + generated docs and learning examples in sync
-npm run dev          # opens Chrome with the extension loaded and hot reload
+A workflow is a graph of blocks. The **engine** (`src/core`) knows nothing about browsers: it runs the graph
+against a `Host` interface (open a tab, act on a page, set a timer, keep state). `src/browser` implements that
+interface with extension APIs; tests implement it with in-memory fakes. The editor only edits workflows in storage.
+
+```text
+ Editor (React)                Background worker                    Web pages
+ ──────────────                ─────────────────                    ─────────
+ edit workflow ──▶ storage ──▶ start/stop affected workflows
+                               WorkflowRunner ──▶ Host ──▶ tabs / scripting ──▶ page agent
+ run log, runs ◀── storage ◀── log sink, run records          alarms ──▶ timers (survive worker sleep)
+ Run/Stop ──message──────────▶ runner.runOnce() / cancel
+ Pick / Record ──message────▶ inject picker / recorder ──────────────────────▶ page ──▶ editor
 ```
 
-Click the BlockFlow toolbar icon to open the editor. Two example workflows are created on first install
-(both start Off).
+**Stack**: TypeScript · [WXT](https://wxt.dev) (Manifest V3) · React 19 · React Flow 12 · Vitest + jsdom ·
+Playwright (e2e and export) · Node packages for the bridge, MCP server and CLI
+
+<details>
+<summary><b>Folders</b></summary>
+
+| Folder | What it holds |
+| --- | --- |
+| `src/core` | The engine: workflow model, runner, the 53 blocks, templating and expressions, validation, script format, reports, Playwright export. No browser APIs. |
+| `src/browser` | The real `Host`: tabs, alarms and timers, storage, IndexedDB, real input through the debugger, secrets vault |
+| `src/dom` | Code that runs inside web pages: the page agent, locators, the picker and the recorder |
+| `src/entrypoints` | Background worker, editor (React), content scripts, Chrome's offscreen document |
+| `src/shared` | Storage keys and message types |
+| `packages/bridge` | Native-messaging host that connects local programs to the extension |
+| `packages/mcp` | MCP server for AI assistants |
+| `packages/cli` | `blockflow` command line runner for CI |
+| `tests` | Unit, DOM (jsdom) and e2e tests, fixture site, evals |
+| `docs` | Usage guide, internals wiki, learning course, plans |
+
+File by file: [docs/wiki/Home.md](docs/wiki/Home.md). Design: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+</details>
+
+## 🚀 Build from source
+
+<details>
+<summary><b>Prerequisites, build and tests</b></summary>
+
+### Prerequisites
+
+- Node 20 or newer (CI uses Node 26)
+- A Chromium-based browser for `npm run dev` and the e2e tests; Firefox for `npm run dev:firefox`
+
+### Build and run
+
+```bash
+git clone https://github.com/akibh-dev/blockflow.git
+cd blockflow
+npm install          # also runs `wxt prepare`
+npm run dev          # opens Chrome with the extension loaded and hot reload
+npm run build        # .output/chrome-mv3
+```
+
+Click the BlockFlow toolbar icon to open the editor. Two example workflows are created on first install (both Off).
 
 ### Try it end to end
 
@@ -172,119 +320,58 @@ Two practice pages are included: `playground.html` (things to watch, click and f
 (text that changes on every load). Serve them:
 
 ```bash
-npm run playground                # http://localhost:7357/playground.html  (or: npx serve docs/manual-test)
+npm run playground   # http://localhost:7357/playground.html  (or: npx serve docs/manual-test)
 ```
 
 The editor's **Try it** card (shown on first run) creates a workflow that fills and clicks the playground;
-press **▶ Run**. Or by hand: add a **Watch Element** block, set Page URL to
-`http://localhost:7357/clock.html`, press **Pick on page**, click the clock, then add and connect an
-**Open URL** block set to `{{url}}`. Turn the workflow **On** and watch the **Run log** at the bottom.
+press **▶ Run**. Or by hand: add a **Watch Element** block, set Page URL to `http://localhost:7357/clock.html`,
+press **Pick on page**, click the clock, then add and connect an **Open URL** block set to `{{url}}`. Turn the
+workflow **On** and watch the **Run log** at the bottom.
 
-(The pages are served over http, not shipped inside the extension: Chromium does not let an extension
-script its own `chrome-extension://` pages, so blocks could not act on them.)
+### Tests
+
+```bash
+npm run check        # typecheck + unit and DOM tests + generated docs, learning examples and wiki links in sync
+npm run e2e          # builds into .output-e2e and drives it in Chromium (BF_BROWSER=/path/to/chrome to choose)
+npm run e2e:firefox  # the Firefox build over WebDriver BiDi
+```
+
+About 1,150 unit and DOM tests run in CI on every push, plus the e2e suite in Chromium.
 
 ### Other browsers
 
 ```bash
-npm run build:firefox      # .output/firefox-mv3  (load via about:debugging → This Firefox → Load Temporary Add-on)
+npm run build:firefox      # .output/firefox-mv3  (about:debugging → This Firefox → Load Temporary Add-on)
 npm run build:safari       # .output/safari-mv3   (then convert, see below)
 npm run build:all
 ```
 
-- **Firefox (Manifest V3)** does not grant site access automatically. After installing, open
-  `about:addons` → BlockFlow → Permissions and allow access to all sites, or Watch Element and the picker
-  will fail with a permissions error.
+- **Firefox (Manifest V3)** does not grant site access at install: press **Grant access** in the editor when a
+  workflow needs it, or allow it in `about:addons` → BlockFlow → Permissions.
 - **Safari** needs Xcode: `xcrun safari-web-extension-converter .output/safari-mv3`, then build and run the
   generated app, and enable the extension in Safari → Settings → Extensions. What the Safari build leaves out
   and the manual checklist: [docs/SAFARI.md](docs/SAFARI.md).
 
-## Project layout
+</details>
 
-```text
-src/
-  core/                  The engine. Plain TypeScript, no browser APIs, fully unit-tested.
-    types.ts             Workflow model, block definition, Host interface
-    engine.ts            WorkflowRunner: start blocks, pass data along connections, timers, runs, sub-workflows
-    registry.ts          BlockRegistry (lookup by type)
-    blocks/              one file per block (43), index.ts = registry of built-ins and palette groups;
-                         pageCommon.ts / dataCommon.ts hold shared fields and helpers
-    template.ts          {{value}} templating
-    expression.ts        safe expression language for {{ }} and Transform/Filter (no eval)
-    config.ts            defaults, templating and validation of block settings
-    validate.ts          checks a whole workflow (used by the editor)
-    library.ts           duplicate, export and import of workflows
-    script.ts            the script format (a list of steps): compile to a graph, decompile back
-    layout.ts            automatic left-to-right layout (scripts, imports, Tidy up)
-    samples.ts           the example workflows seeded on first install
-    ports.ts             block outputs (out / true / false / error, or from settings) and routeTo()
-    runs.ts              run and step records, secret masking
-    condition.ts         comparisons shared by If and Assert
-    report.ts            JUnit XML and HTML reports from runs
-    csv.ts               CSV parse/write
-    session.ts, page.ts  the run's named tabs; requests to the page agent
-    locatorSyntax.ts     locator parsing shared by the page agent and the Playwright export
-    url.ts, urlPattern.ts URL checks; `*` / `**` / regex URL patterns
-    schedule.ts          next run time for the Schedule block
-    timerKey.ts          timer and state keys (bf::<workflow>::<node>::<name>)
-    recording.ts         turns recorded steps into blocks
-    playwright.ts        exports a workflow as a Playwright .spec.ts
-    playwrightRuntime.ts inlines expression/CSV/template code into exported specs
-    workflow.ts          diffWorkflows() decides what the background must start/stop
-    id.ts, text.ts       small helpers
-  dom/                   Code that runs inside web pages
-    selector.ts          CSS selector generation + widen/narrow navigation
-    bestLocator.ts       readable locators (role=, label=…) with alternatives, for picker, recorder, Detect fields
-    picker.ts            the click-to-pick overlay (shadow DOM)
-    recorder.ts          the recorder: turns clicks and typing into steps
-    readElement.ts       function injected into a page to read an element (CSS only, kept for reference)
-    locator.ts, aria.ts  Playwright-style locators: css, text=, role=, label=, testid=, frame=, >>, nth=
-    agent.ts             the page agent: auto-wait, click, fill, select, check, press, read, wait, extract, detect form
-  browser/               Real implementations of the Host (alarms, tabs, storage, scripting)
-    host.ts              assembles the Host
-    hybridScheduler.ts, scheduler.ts  timers: alarms + in-memory timers + keep-alive
-    pageDriver.ts        calls the page agent (frames, real input), navigation.ts waits for load / URL / network
-    pageReader.ts, tabs.ts  Watch/Read Element's own background tab; tab helpers
-    cdp.ts               real mouse and keyboard through the debugger API (Chromium, optional permission)
-    popups.ts            popups and new tabs opened by a run's tab
-    htmlParse.ts         runs the agent on fetched HTML (offscreen document in Chrome)
-    blobStore.ts         IndexedDB: screenshots and datasets
-    stores.ts            storage.local wrappers (workflows, logs, runs)
-    picking.ts, recording.ts  start/finish the picker and the recorder
-    prompts.ts           Manual Step questions (notification + editor banner)
-    ownTabs.ts           tabs BlockFlow opened (never trigger Page Visited)
-  shared/                Storage keys and message types (keys.ts, messages.ts)
-  entrypoints/
-    background.ts        runs enabled workflows; restart-safe
-    picker.content.ts    injects the picker on demand
-    recorder.content.ts  the recorder, injected on demand into the recording tab
-    agent.content.ts     the page agent, injected on demand by src/browser/pageDriver.ts
-    offscreen/           Chrome only: parses fetched HTML (the service worker has no DOM)
-    editor/              React + React Flow editor page
-tests/                   Vitest. core/, editor/ and browser/ run in Node, dom/ runs in jsdom.
-                         e2e/ drives the real build in Chromium against fixtures/site (npm run e2e)
-docs/ARCHITECTURE.md     how it fits together and why
-docs/wiki/               internals wiki, file by file (start at docs/wiki/Home.md)
-docs/manual-test/        a page that changes on every load, for end-to-end testing
-docs/learning/           hand-coding course: build your own extension step by step (start at its README)
-docs/guide/              usage guide for people and AI tools, generated block reference, example workflows
-docs/PLAN-automation.md  the plan for phases A to F (form filling, testing, scraping, harder pages)
-scripts/guide.ts         generates docs/guide/blocks.md, blocks.json, workflow.schema.json (npm run guide:sync)
-```
+## 🎯 Status
 
-Going deeper: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design and the reasons behind it,
-the [internals wiki](docs/wiki/Home.md) for a file-by-file reference.
+**v2.0.0** (editor redesign). Code complete for milestones M0–M6 ([docs/PLAN.md](docs/PLAN.md)).
 
-## Adding a block
+- [x] Visual editor, 53 blocks, recorder and picker, Playwright-style locators
+- [x] Reports with screenshots and traces, suites, HTML / JUnit / JSON exports, Playwright export
+- [x] Network and environment blocks (M3), MCP server, CLI and suites (M4), debugging and visual comparison (M5)
+- [x] Encrypted secrets and site access per workflow (M6)
+- [x] Firefox on addons.mozilla.org; Chrome as a release zip; npm packages published
+- [ ] Safari: convert and test on a Mac ([docs/SAFARI.md](docs/SAFARI.md))
+- [ ] The browsers' real permission prompts, checked by hand ([checklist](docs/manual-test/M6-permissions.md))
+- [ ] Store data-usage forms and a public privacy policy URL
+- [ ] If with several conditions, resuming an interrupted run, folders for workflows
 
-1. Create `src/core/blocks/myBlock.ts` exporting a `BlockDefinition` (settings `fields`, `outputs`,
-   and `run` and/or `start`/`onTimer`). Use `openUrl.ts` as the smallest example.
-2. Register it in `src/core/blocks/index.ts`.
-3. Add tests that run it through `harness()` from `tests/helpers/fakeHost.ts`.
+<details>
+<summary><b>What has been verified</b></summary>
 
-The editor palette, settings form, validation and `{{…}}` support come from the definition. No UI code
-needed.
-
-## What has been verified
+### What has been verified
 
 | Area | Status |
 | --- | --- |
@@ -313,36 +400,47 @@ needed.
 | 2026-11-06, M2 (v0.4.0): `npm run check` (680 unit/DOM tests), `npm run e2e` in Chromium 18 specs / 207 checks (adds locator filters and role states, the new Assert subjects, key chords and insert-text, click options, Element Action, Drag and drop zones in both input modes, Wait for Download, Screenshot, Cookies & Storage, Wait For request and response bodies, Switch and Repeat until; the new blocks exported and run under `npx playwright test`), `npm run e2e:firefox` (30 checks, Firefox 159) | Run, passing. |
 | Firefox host permission grant by a user (non-temporary install), Safari conversion | **Not run.** (Chrome Web Store: not used, see Install.) |
 
-## Known limitations
+</details>
+
+### Known limitations
 
 - **Short timers keep the worker awake.** Browsers limit `browser.alarms` to about 30 seconds, so timers
-  below that run from in-memory timers plus a keep-alive ping (the alarm remains as a 30s heartbeat that
-  revives the worker after a crash or browser restart). Verified in Chromium 141 with 5s timers running for
-  50s. Costs a little battery while such a workflow is enabled. Firefox/Safari event pages and Safari in
-  particular may still suspend the worker: untested. Timers of 30s or more are alarm-only and cheap.
-- **Watch Element uses its own background tab** per watched URL (never your own tabs) and reloads it on each
-  check by default. Pages that need a login work if you are signed in in the same browser profile.
-- Broad site access (`<all_urls>`) for now; only `debugger` and `userScripts` are optional (asked when a block needs
-  them). Per-workflow site permissions are not built: browsers only ask on a click, which scheduled runs cannot give.
-- Two editor tabs open at once overwrite each other's changes.
-- `npm run e2e` picks Brave first. If a browser hangs at launch under automation (Brave did after an update on
-  2026-10-23), run `BF_BROWSER=/path/to/chromium npm run e2e`; Playwright's Chromium in
-  `~/.cache/ms-playwright` is used automatically when nothing else is found.
-- Page actions use synthetic events (`isTrusted: false`) unless the step's **Use real mouse and keyboard**
-  is on (Chromium only, not inside cross-origin iframes). Closed shadow roots are not supported.
-  Run Script needs Chrome 135+ with user scripts allowed. Full list: the usage
-  guide's [Limits](docs/guide/README.md#17-limits-what-a-browser-extension-cannot-do-or-blockflow-does-not-do-yet).
-- No "Resume" for an interrupted run yet, and If has one condition (several joined with and/or come later).
+  below that run from in-memory timers plus a keep-alive ping (the alarm stays as a 30s heartbeat). Costs a
+  little battery while such a workflow is on; Firefox and Safari may still suspend the worker (untested).
+- **Watch Element uses its own background tab** per watched URL and reloads it on each check by default.
+- **Site access is asked per workflow.** A workflow switched on from the sidebar, rather than from the open
+  workflow, runs without it until you open it and press **Grant access**.
+- Page actions use synthetic events unless a step's **Use real mouse and keyboard** is on (Chromium only).
+  Closed shadow roots are not supported. Run Script needs Chrome 135+ with user scripts allowed.
+- Full list: the usage guide's [Limits](docs/guide/README.md#17-limits-what-a-browser-extension-cannot-do-or-blockflow-does-not-do-yet).
 
-## Roadmap ideas
+## 📚 Documentation
 
-The product plan (Playwright-compatible automation in your browser, for people and LLMs; milestones M0–M6) is
-[docs/PLAN.md](docs/PLAN.md), built task by task per [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md). Phases A–F, already built, are in [docs/PLAN-automation.md](docs/PLAN-automation.md).
+**Using BlockFlow, or asking an AI to build workflows?** Start with the [usage guide](docs/guide/README.md).
 
-Folders for workflows, per-workflow permissions, If with several conditions, resuming an interrupted run,
-Web Store packaging. (Done since the first version of this list: If with true/false outputs, reading
-elements, the recorder.)
+| Document | What it is |
+| --- | --- |
+| [Usage guide](docs/guide/README.md) | Concepts, the script format, locators, testing, scraping, limits |
+| [Block reference](docs/guide/blocks.md) | Every block's settings and outputs, generated from the code |
+| [Examples](docs/guide/examples) | Importable workflows, as scripts and as graphs |
+| [Wiki](docs/wiki/Home.md) | The internals, file by file |
+| [Architecture](docs/ARCHITECTURE.md) | How the engine, background worker and editor fit together |
+| [Learning course](docs/learning/README.md) | Write your own browser extension by hand, ending in a tour of this code |
+| [Privacy](docs/PRIVACY.md) | What data stays where, and why each permission exists |
+| [Changelog](CHANGELOG.md) | What changed in each version |
+| [Plan](docs/PLAN.md) | The product plan and milestones M0–M6 |
+| [CLAUDE.md](CLAUDE.md) | Commands and codebase rules for coding agents |
+
+**Where it lives.** Development happens on Forgejo at
+[git.akibh.dev/akib/blockflow](https://git.akibh.dev/akib/blockflow): send pull requests there. The GitHub
+repository [akibh-dev/blockflow](https://github.com/akibh-dev/blockflow) is a read-only mirror (pull requests are turned off and only the
+mirror can push branches and tags); CI, releases and npm publishing run there. Issues are welcome on either.
 
 ## License
 
 [MIT](LICENSE). The npm packages in `packages/` are MIT too.
+
+---
+
+*Screenshots come from the real v2.0.0 build in Chromium, driving the practice pages in `tests/fixtures/site`
+and `docs/manual-test` with demo data only.*
